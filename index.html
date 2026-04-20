@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panchalli</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="Panchalli">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M8.5 5.5h11.7l3.3 3.3v17.7h-15z" fill="#ffffff" stroke="currentColor" stroke-width="1.8" />
+              <path d="M20 5.8v3.5h3.4" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="m11.5 17 3 3.1 6.2-7.1" fill="none" stroke="#15876d" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+            </svg>
+          </span>
+          <div>
+            <h1>Panchalli</h1>
+            <p id="runStatus">Ready for invoice evidence</p>
+          </div>
+        </div>
+
+        <div class="provider-strip" aria-label="Extraction provider">
+          <label>
+            <span>AI</span>
+            <select id="providerSelect" title="Extraction provider">
+              <option value="demo">Demo AI</option>
+              <option value="gemini">Gemini</option>
+              <option value="chatgpt">ChatGPT</option>
+              <option value="copilot">Copilot Air</option>
+            </select>
+          </label>
+          <label class="endpoint-field">
+            <span>Endpoint</span>
+            <input id="endpointInput" type="url" inputmode="url" placeholder="https://api.company.com/extract" />
+          </label>
+          <label class="token-field">
+            <span>Token</span>
+            <input id="tokenInput" type="password" autocomplete="off" placeholder="optional" />
+          </label>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="intake-panel" aria-label="Document intake">
+          <div class="action-row">
+            <button id="uploadButton" class="command primary" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11m0-11 4.2 4.2M12 4 7.8 8.2M5 14.5V19h14v-4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+              </svg>
+              Import
+            </button>
+            <button id="cameraButton" class="command" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.3 7.5 8.8 5h6.4l1.5 2.5H20v11H4v-11z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
+                <circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              Camera
+            </button>
+            <button id="sampleButton" class="icon-command" title="Load sample invoices" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+              </svg>
+            </button>
+          </div>
+
+          <input id="fileInput" type="file" accept="application/pdf,image/*" multiple hidden />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple hidden />
+
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <div class="drop-visual" aria-hidden="true">
+              <svg viewBox="0 0 120 120" role="img">
+                <rect x="29" y="18" width="55" height="76" rx="6" fill="#fffaf2" stroke="#1e1f24" stroke-width="3" />
+                <path d="M69 18v19h15" fill="#e9d8aa" stroke="#1e1f24" stroke-width="3" />
+                <path d="M40 50h32M40 62h25M40 74h18" stroke="#78643e" stroke-linecap="round" stroke-width="5" />
+                <circle cx="83" cy="84" r="20" fill="#d9f2e8" stroke="#1e1f24" stroke-width="3" />
+                <path d="m74.5 84 6 6.2L92 77" fill="none" stroke="#15876d" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" />
+              </svg>
+            </div>
+            <strong>Drop PDFs or invoice images</strong>
+            <span>PDF, PNG, JPG, HEIC</span>
+          </div>
+
+          <div class="document-list-wrap">
+            <div class="panel-heading">
+              <h2>Evidence</h2>
+              <span id="documentCount">0 files</span>
+            </div>
+            <div id="documentList" class="document-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="results-panel" aria-label="Vouching results">
+          <div class="stats-strip">
+            <div>
+              <span>Invoices</span>
+              <strong id="statInvoices">0</strong>
+            </div>
+            <div>
+              <span>Vouched</span>
+              <strong id="statVouched">0</strong>
+            </div>
+            <div>
+              <span>Open</span>
+              <strong id="statOpen">0</strong>
+            </div>
+            <div>
+              <span>Total</span>
+              <strong id="statTotal">0.00</strong>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="segmented" role="tablist" aria-label="Invoice filter">
+              <button id="filterAll" class="segment active" type="button">All</button>
+              <button id="filterOpen" class="segment" type="button">Open</button>
+              <button id="filterVouched" class="segment" type="button">Vouched</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="extractAllButton" class="command" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m13 3-1.5 5.5L6 10l5.5 1.5L13 17l1.5-5.5L20 10l-5.5-1.5zM6 15l-.8 3L2 19l3.2.8L6 23l.8-3.2L10 19l-3.2-1z" fill="currentColor" />
+                </svg>
+                Extract
+              </button>
+              <button id="markAllButton" class="command" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.2 4.3L19.5 6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" />
+                </svg>
+                Vouch all
+              </button>
+              <button id="exportButton" class="command strong" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18.5h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+                </svg>
+                Export .xlsx
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="invoice-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Vendor</th>
+                  <th>Invoice #</th>
+                  <th>Date</th>
+                  <th>PO Ref</th>
+                  <th>Description</th>
+                  <th>Subtotal</th>
+                  <th>Tax</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceTableBody">
+                <tr class="empty-row">
+                  <td colspan="10">Import evidence to start vouching.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
